@@ -11,6 +11,11 @@ Ubuntu 24.04 and Debian 13 are the compatibility targets. Newer releases need
 to satisfy the package's shared-library dependencies reported by APT. The
 Ubuntu 24.04 build targets glibc 2.39 or later.
 
+The initial 10.6p2 build follows the main Ubuntu package, where Kerberos
+authentication and key exchange moved into separate GSSAPI packages.
+Kerberos-dependent installations require those variants.
+[Ubuntu GSSAPI documentation](https://ubuntu.com/server/docs/how-to/security/openssh-gssapi/)
+
 ## Install
 
 Once Pages is deployed, download the repository key, verify its fingerprint
