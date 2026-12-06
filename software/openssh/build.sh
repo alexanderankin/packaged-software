@@ -20,7 +20,7 @@ Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 SOURCES
 
 export DEBIAN_FRONTEND=noninteractive
-export DEB_BUILD_PROFILES=noudeb
+export DEB_BUILD_PROFILES='noudeb pkg.openssh.nognome'
 apt-get update
 apt-get install -y --no-install-recommends ca-certificates crossbuild-essential-arm64 curl devscripts
 
@@ -58,12 +58,12 @@ while read -r -u 3 url checksum extra || [[ -n "$url" ]]; do
             apt-get build-dep -y --no-install-recommends --host-architecture="$arch" ./
             version=$(dpkg-parsechangelog --show-field Version)
             dch --newversion "${version}+packaged1" --distribution stable 'Build on Ubuntu 24.04 for packaged-software.'
-            DEB_BUILD_OPTIONS="parallel=$(nproc)" dpkg-buildpackage "$build_type" -a"$arch" -us -uc
+            DEB_BUILD_OPTIONS="${DEB_BUILD_OPTIONS:-} parallel=$(nproc)" dpkg-buildpackage "$build_type" -a"$arch" -us -uc
         )
         for package in openssh-client openssh-server openssh-sftp-server; do
             compgen -G "${package}_*_${arch}.deb" >/dev/null
         done
-        for deb in openssh-{client,server,sftp-server,tests,client-gssapi,server-gssapi}_*_{"$arch",all}.deb ssh{,-askpass-gnome}_*_{"$arch",all}.deb; do
+        for deb in openssh-{client,server,sftp-server,tests,client-gssapi,server-gssapi}_*_{"$arch",all}.deb ssh_*_{"$arch",all}.deb; do
             [[ -f "$deb" ]] || continue
             if [[ -e "$output/$deb" ]]; then
                 echo "Duplicate output package: $deb" >&2

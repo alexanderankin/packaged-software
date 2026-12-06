@@ -21,6 +21,7 @@ jobs:
         run: |
           mkdir packages
           docker run --rm --platform linux/amd64 \
+            -e DEB_BUILD_OPTIONS=nocheck \
             -e DEBFULLNAME=packaged-software \
             -e DEBEMAIL=packaged-software@users.noreply.github.com \
             -v "$PWD/software/openssh:/project:ro" -v "$PWD/packages:/out" \

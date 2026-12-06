@@ -12,7 +12,8 @@ Ubuntu 24.04 build targets glibc 2.39 or later.
 
 Kerberos authentication and GSSAPI key exchange are built into `openssh-client`
 and `openssh-server`, as in Ubuntu 24.04 and 26.04. The Ubuntu 26.04 source
-also builds architecture-independent `-gssapi` transition packages.
+also builds architecture-independent `-gssapi` transition packages. Use the
+distribution package for the optional GNOME askpass helper.
 
 ## Install
 
