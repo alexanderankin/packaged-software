@@ -30,7 +30,7 @@ test -u /usr/lib/openssh/ssh-keysign
 install -d -m 0755 /run/sshd
 /usr/sbin/sshd -t
 effective_config=$(/usr/sbin/sshd -T)
-[[ "$effective_config" == *$'\nmaxauthtries 3\n'* ]]
+grep -ix "MaxAuthTries 3" <<<"$effective_config"
 
 ssh-keygen -q -t ed25519 -N '' -f "$work/key"
 printf 'OpenSSH package check\n' >"$work/payload"
