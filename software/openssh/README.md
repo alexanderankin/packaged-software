@@ -18,7 +18,9 @@ distribution package for the optional GNOME askpass helper.
 ## Install
 
 Once Pages is deployed, download the repository key, verify its fingerprint
-with the publisher, and add the source.
+with the publisher, and add the source. If Pages is unavailable, set `base` to
+`https://raw.githubusercontent.com/alexanderankin/packaged-software/pages-content/openssh`
+to install from the same signed files.
 
 ```sh
 base=https://alexanderankin.github.io/packaged-software/openssh
@@ -57,33 +59,49 @@ checksums cover the source archives. Comments start with `#`.
 
 The initial source is Ubuntu 26.04’s OpenSSH 10.2p1 package. Choose source
 versions that enable Kerberos in the regular packages.
-Each source package must build against Ubuntu 24.04. CI builds both
-architectures and checks amd64 upgrades on Ubuntu 24.04 and Debian 13 before
-publishing. Published package versions retain the Ubuntu epoch and revision
+Each source package must build against Ubuntu 24.04. Published package versions retain the Ubuntu epoch and revision
 and append `+packaged1`. If you change the packaging of a published version,
 bump that suffix in the build script so package contents have a new version.
 
 Removing a row removes that version from the next published package indexes
 and pool. Installed copies remain installed.
 
-## Set up Pages publishing
+## Build and publish locally
 
-1. Under **Settings → Pages**, select **GitHub Actions** as the source.
-2. In **Settings → Secrets and variables → Actions**, save the ASCII-armored
-   key pair as `DEBIAN_REPOSITORY_PUBLIC_KEY` and
-   `DEBIAN_REPOSITORY_PRIVATE_KEY`. CI publishes the public key and signs the
-   indexes with the private key, which must be usable without an interactive
-   passphrase prompt. Record the fingerprint for installation.
-3. Allow `feat/openssh` in the `github-pages` environment's deployment branch
-   settings if they restrict deployments. Push an OpenSSH change to
-   `feat/openssh` to publish.
-4. To switch back to the default branch, comment out the `feat/openssh`
-   condition under `jobs.publish` in the workflow and uncomment the
-   default-branch condition below it.
+In GitHub **Settings → Pages**, choose **Deploy from a branch** and select
+`pages-content` and `/ (root)`. Pages serves the static files pushed there.
 
-The workflow fetches the entire previous site from the `pages-content` branch
-before updating `openssh/`. It saves the full tree there and deploys that tree.
-Other projects can publish to their own site paths using the same content
-branch and the `github-pages-publish` concurrency group. If migrating an
-already-published Pages site, seed `pages-content` with its complete deployed
-tree before the first run.
+From the source checkout, build into a fresh directory using Docker on amd64.
+
+```sh
+packages=$(mktemp -d)
+docker run --rm --platform linux/amd64 \
+    -e DEBFULLNAME=packaged-software \
+    -e DEBEMAIL=packaged-software@users.noreply.github.com \
+    -v "$PWD/software/openssh:/project:ro" -v "$packages:/out" \
+    ubuntu:24.04 /project/build.sh /out
+```
+
+Run the amd64 upgrade checks in disposable containers.
+
+```sh
+for server in "$packages"/openssh-server_*_amd64.deb; do
+    for image in ubuntu:24.04 debian:13; do
+        docker run --rm --platform linux/amd64 \
+            -v "$PWD/software/openssh:/project:ro" -v "$packages:/packages:ro" \
+            "$image" /project/check-upgrade.sh "/packages/${server##*/}" || exit 1
+    done
+done
+```
+
+Install the local indexing tools with `sudo apt install apt-utils dpkg-dev gnupg`.
+Then publish with the local signing keys. Git must be configured with your
+name and verified GitHub email, and `origin` must allow pushes.
+
+```sh
+software/openssh/publish.sh "$packages" .idea/public.asc .idea/private.asc
+```
+
+The publisher clones the complete `pages-content` branch, refreshes the OpenSSH
+indexes and package pool, and pushes a normal fast-forward commit. Other
+projects keep their files. The private key stays local.

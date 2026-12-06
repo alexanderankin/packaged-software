@@ -3,30 +3,28 @@ set -euo pipefail
 
 packages=$(realpath -- "${1:?Pass the package directory}")
 site=$(realpath -- "${2:?Pass the Pages checkout directory}")
-: "${DEBIAN_REPOSITORY_PUBLIC_KEY:?Set the Debian repository public key}"
-: "${DEBIAN_REPOSITORY_PRIVATE_KEY:?Set the Debian repository private key}"
+public_key=$(realpath -- "${3:?Pass the public key file}")
+private_key=$(realpath -- "${4:?Pass the private key file}")
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 export GNUPGHOME="$work/gnupg"
 install -d -m 0700 "$GNUPGHOME"
-printf '%s\n' "$DEBIAN_REPOSITORY_PUBLIC_KEY" >"$work/provided.asc"
-printf '%s\n' "$DEBIAN_REPOSITORY_PRIVATE_KEY" | gpg --batch --import
-unset DEBIAN_REPOSITORY_PUBLIC_KEY DEBIAN_REPOSITORY_PRIVATE_KEY
+gpg --batch --import "$private_key"
 keys=$(gpg --batch --with-colons --list-secret-keys)
 mapfile -t fingerprints < <(awk -F: '$1=="sec" { primary=1 } primary && $1=="fpr" { print $10; primary=0 }' <<<"$keys")
 if ((${#fingerprints[@]} != 1)); then
-    echo 'The signing secret must contain exactly one private key' >&2
+    echo 'The private key file must contain exactly one private key' >&2
     exit 1
 fi
 fingerprint=${fingerprints[0]}
-public_keys=$(gpg --batch --with-colons --show-keys "$work/provided.asc")
+public_keys=$(gpg --batch --with-colons --show-keys "$public_key")
 public_fingerprints=$(awk -F: '$1=="pub" { primary=1 } primary && $1=="fpr" { print $10; primary=0 }' <<<"$public_keys")
 if [[ "$public_fingerprints" != "$fingerprint" ]]; then
     echo 'The public key must match the signing key' >&2
     exit 1
 fi
-gpg --batch --import "$work/provided.asc"
+gpg --batch --import "$public_key"
 
 cd "$work"
 mkdir pool
