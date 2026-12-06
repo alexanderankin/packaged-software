@@ -73,8 +73,12 @@ and pool. Installed copies remain installed.
    `DEBIAN_REPOSITORY_PRIVATE_KEY`. CI publishes the public key and signs the
    indexes with the private key, which must be usable without an interactive
    passphrase prompt. Record the fingerprint for installation.
-3. Push the workflow and project to the default branch. Subsequent project
-   changes on that branch publish automatically.
+3. Allow `feat/openssh` in the `github-pages` environment's deployment branch
+   settings if they restrict deployments. Push an OpenSSH change to
+   `feat/openssh` to publish.
+4. To switch back to the default branch, comment out the `feat/openssh`
+   condition under `jobs.publish` in the workflow and uncomment the
+   default-branch condition below it.
 
 The workflow fetches the entire previous site from the `pages-content` branch
 before updating `openssh/`. It saves the full tree there and deploys that tree.
