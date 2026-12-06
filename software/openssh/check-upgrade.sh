@@ -5,7 +5,7 @@ set -euo pipefail
 version=${1:?Pass the package filename version, without the Debian epoch}
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends openssh-server
+apt-get install -y --no-install-recommends openssh-server openssl
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
@@ -33,15 +33,24 @@ effective_config=$(/usr/sbin/sshd -T)
 grep -ix "MaxAuthTries 3" <<<"$effective_config"
 
 ssh-keygen -q -t ed25519 -N '' -f "$work/key"
-printf 'OpenSSH package check\n' >"$work/payload"
-printf 'get %s %s\n' "$work/payload" "$work/download" >"$work/batch"
+user=openssh-check
+password=$(openssl rand -hex 24)
+password_hash=$(openssl passwd -6 "$password")
+useradd -m -p "$password_hash" "$user"
+install -d -m 0700 -o "$user" "/home/$user/.ssh"
+install -m 0600 -o "$user" "$work/key.pub" "/home/$user/.ssh/authorized_keys"
+printf 'OpenSSH package check\n' >"/home/$user/payload"
+printf 'get payload %s\n' "$work/download" >"$work/batch"
 ssh_options=(
     -o BatchMode=yes -o IdentitiesOnly=yes -i "$work/key"
     -o StrictHostKeyChecking=accept-new -o "UserKnownHostsFile=$work/known_hosts"
 )
 # This daemon listens on loopback inside the disposable container.
-/usr/sbin/sshd -o ListenAddress=127.0.0.1 -p 2222 -o PermitRootLogin=prohibit-password \
-    -o "AuthorizedKeysFile=$work/key.pub" -o "PidFile=$work/sshd.pid"
-ssh "${ssh_options[@]}" -p 2222 root@127.0.0.1 true
-sftp "${ssh_options[@]}" -P 2222 -b "$work/batch" root@127.0.0.1
-cmp "$work/payload" "$work/download"
+/usr/sbin/sshd -E "$work/sshd.log" -o ListenAddress=127.0.0.1 -p 2222 \
+    -o PasswordAuthentication=no -o "PidFile=$work/sshd.pid"
+if ! ssh "${ssh_options[@]}" -p 2222 "$user@127.0.0.1" true ||
+   ! sftp "${ssh_options[@]}" -P 2222 -b "$work/batch" "$user@127.0.0.1"; then
+    cat "$work/sshd.log" >&2
+    exit 1
+fi
+cmp "/home/$user/payload" "$work/download"
