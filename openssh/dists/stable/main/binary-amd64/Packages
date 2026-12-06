@@ -1,0 +1,252 @@
+Package: openssh-client
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: amd64
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 3622
+Depends: adduser, init-system-helpers (>= 1.66~), passwd, libc6 (>= 2.38), libedit2 (>= 2.11-20080614-0), libfido2-1 (>= 1.8.0), libgssapi-krb5-2 (>= 1.17), libselinux1 (>= 3.1~), libssl3t64 (>= 3.0.0), zlib1g (>= 1:1.1.4)
+Recommends: xauth
+Suggests: keychain, libpam-ssh, monkeysphere, ssh-askpass
+Breaks: openssh-sk-helper
+Replaces: openssh-sk-helper, ssh, ssh-krb5
+Provides: ssh-client
+Filename: pool/openssh-client_10.2p1-2ubuntu3.8+packaged1_amd64.deb
+Size: 959086
+MD5sum: 4e795d847910a45f099308f1d02c0663
+SHA1: 1dd4b3919d122153bb4d806ca9b04ac1f1ca1584
+SHA256: 183c2e15660ba59665a7c1c18d01c0ac4cc24e1271007076f1f54c6f98c44113
+Section: net
+Priority: standard
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: secure shell (SSH) client, for secure access to remote machines
+ This is the portable version of OpenSSH, a free implementation of
+ the Secure Shell protocol as specified by the IETF secsh working
+ group.
+ .
+ Ssh (Secure Shell) is a program for logging into a remote machine
+ and for executing commands on a remote machine.
+ It provides secure encrypted communications between two untrusted
+ hosts over an insecure network. X11 connections and arbitrary TCP/IP
+ ports can also be forwarded over the secure channel.
+ It can be used to provide applications with a secure communication
+ channel.
+ .
+ This package provides the ssh, scp and sftp clients, the ssh-agent
+ and ssh-add programs to make public key authentication more convenient,
+ and the ssh-keygen, ssh-keyscan, ssh-copy-id and ssh-argv0 utilities.
+ .
+ In some countries it may be illegal to use any encryption at all
+ without a special permit.
+ .
+ ssh replaces the insecure rsh, rcp and rlogin programs, which are
+ obsolete for most purposes.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
+Package: openssh-client-gssapi
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: all
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 75
+Depends: openssh-client (>= 1:10.2p1-2ubuntu3.8+packaged1)
+Filename: pool/openssh-client-gssapi_10.2p1-2ubuntu3.8+packaged1_all.deb
+Size: 63910
+MD5sum: 5e33b56cb5ee9a3acfbb825437a0cb72
+SHA1: dbd28f7dd6e74932d7df8d93c72a3003e9797de3
+SHA256: cf51b901501023294384b739ea4749e5e0df6f513e37f9a8d2b7b4b7c0e5bb88
+Section: net
+Priority: optional
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: secure shell (SSH) client, with GSS-API support
+ This is the portable version of OpenSSH, a free implementation of
+ the Secure Shell protocol as specified by the IETF secsh working
+ group.
+ .
+ Ssh (Secure Shell) is a program for logging into a remote machine
+ and for executing commands on a remote machine.
+ It provides secure encrypted communications between two untrusted
+ hosts over an insecure network. X11 connections and arbitrary TCP/IP
+ ports can also be forwarded over the secure channel.
+ It can be used to provide applications with a secure communication
+ channel.
+ .
+ This package provides versions of the ssh client and related programs
+ built with support for GSS-API authentication and key exchange, which
+ can be used with systems such as Kerberos.
+ It is currently an empty package depending on openssh-client, but
+ future releases will remove GSS-API support from openssh-client, so
+ users who need it should install this package.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
+Package: openssh-server
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: amd64
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 2782
+Pre-Depends: init-system-helpers (>= 1.54~)
+Depends: libpam-modules, libpam-runtime, lsb-base, openssh-client (= 1:10.2p1-2ubuntu3.8+packaged1), openssh-sftp-server, procps, ucf, debconf (>= 0.5) | debconf-2.0, systemd | systemd-standalone-sysusers | systemd-sysusers, libaudit1 (>= 1:2.2.1), libc6 (>= 2.38), libcom-err2 (>= 1.43.9), libcrypt1 (>= 1:4.1.0), libgssapi-krb5-2 (>= 1.17), libkrb5-3 (>= 1.13~alpha1+dfsg), libpam0g (>= 0.99.7.1), libselinux1 (>= 3.1~), libssl3t64 (>= 3.0.0), libwrap0 (>= 7.6-4~), zlib1g (>= 1:1.1.4)
+Recommends: default-logind | logind | libpam-systemd, ncurses-term, xauth, ssh-import-id
+Suggests: molly-guard, monkeysphere, ssh-askpass, ufw
+Replaces: openssh-client (<< 1:7.9p1-8), ssh, ssh-krb5
+Provides: ssh-server
+Filename: pool/openssh-server_10.2p1-2ubuntu3.8+packaged1_amd64.deb
+Size: 624756
+MD5sum: ff25d7851c5eec7468fef60cf7521bff
+SHA1: 8151d243737ecef73a18d9c0f31057c56c04c031
+SHA256: 517d52d86a04fa5198ab0e6b0ab452260ada4bf8c6b5b4c46a4254af6b707a5c
+Section: net
+Priority: optional
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: secure shell (SSH) server, for secure access from remote machines
+ This is the portable version of OpenSSH, a free implementation of
+ the Secure Shell protocol as specified by the IETF secsh working
+ group.
+ .
+ Ssh (Secure Shell) is a program for logging into a remote machine
+ and for executing commands on a remote machine.
+ It provides secure encrypted communications between two untrusted
+ hosts over an insecure network. X11 connections and arbitrary TCP/IP
+ ports can also be forwarded over the secure channel.
+ It can be used to provide applications with a secure communication
+ channel.
+ .
+ This package provides the sshd server.
+ .
+ In some countries it may be illegal to use any encryption at all
+ without a special permit.
+ .
+ sshd replaces the insecure rshd program, which is obsolete for most
+ purposes.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
+Package: openssh-server-gssapi
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: all
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 75
+Depends: openssh-client-gssapi (>= 1:10.2p1-2ubuntu3.8+packaged1), openssh-server (>= 1:10.2p1-2ubuntu3.8+packaged1)
+Filename: pool/openssh-server-gssapi_10.2p1-2ubuntu3.8+packaged1_all.deb
+Size: 63914
+MD5sum: 755ef299f601d1502c65dcfa6dfa12e7
+SHA1: 57fcbf313fe3c7e2479adb36f7b311f60d4e14cc
+SHA256: 3e0bc3f28521edd924e99461e31edf2501e2d58ca10b3af3269ee82cc624b2da
+Section: net
+Priority: optional
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: secure shell (SSH) server, with GSS-API key exchange
+ This is the portable version of OpenSSH, a free implementation of
+ the Secure Shell protocol as specified by the IETF secsh working
+ group.
+ .
+ Ssh (Secure Shell) is a program for logging into a remote machine
+ and for executing commands on a remote machine.
+ It provides secure encrypted communications between two untrusted
+ hosts over an insecure network. X11 connections and arbitrary TCP/IP
+ ports can also be forwarded over the secure channel.
+ It can be used to provide applications with a secure communication
+ channel.
+ .
+ This package provides a version of the sshd server built with support
+ for GSS-API authentication and key exchange, which can be used with
+ systems such as Kerberos.
+ It is currently an empty package depending on openssh-server, but
+ future releases will remove GSS-API support from openssh-server, so
+ users who need it should install this package.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
+Package: openssh-sftp-server
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: amd64
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 101
+Depends: openssh-client (= 1:10.2p1-2ubuntu3.8+packaged1), libc6 (>= 2.38)
+Recommends: openssh-server | ssh-server
+Enhances: openssh-server, ssh-server
+Breaks: openssh-server (<< 1:6.5p1-5)
+Replaces: openssh-server (<< 1:6.5p1-5)
+Filename: pool/openssh-sftp-server_10.2p1-2ubuntu3.8+packaged1_amd64.deb
+Size: 37600
+MD5sum: 2390399717ba1440b4f687324951d43b
+SHA1: 5cbbebebf678a9d79514c2becbabcf53c9a9f826
+SHA256: f948efb1d3cc0fd2401be53f4b440296651824ac1447063f213e320f15dd7976
+Section: net
+Priority: optional
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: secure shell (SSH) sftp server module, for SFTP access from remote machines
+ This is the portable version of OpenSSH, a free implementation of
+ the Secure Shell protocol as specified by the IETF secsh working
+ group.
+ .
+ Ssh (Secure Shell) is a program for logging into a remote machine
+ and for executing commands on a remote machine.
+ It provides secure encrypted communications between two untrusted
+ hosts over an insecure network. X11 connections and arbitrary TCP/IP
+ ports can also be forwarded over the secure channel.
+ It can be used to provide applications with a secure communication
+ channel.
+ .
+ This package provides the SFTP server module for the SSH server. It
+ is needed if you want to access your SSH server with SFTP. The SFTP
+ server module also works with other SSH daemons like dropbear.
+ .
+ OpenSSH's sftp and sftp-server implement revision 3 of the SSH filexfer
+ protocol described in:
+ .
+  http://www.openssh.com/txt/draft-ietf-secsh-filexfer-02.txt
+ .
+ Newer versions of the draft will not be supported, though some features
+ are individually implemented as extensions.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
+Package: openssh-tests
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: amd64
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 6060
+Depends: openssh-client (= 1:10.2p1-2ubuntu3.8+packaged1), openssh-server (= 1:10.2p1-2ubuntu3.8+packaged1), openssh-sftp-server (= 1:10.2p1-2ubuntu3.8+packaged1), openssl, putty-tools (>= 0.67-2), python3-twisted, libc6 (>= 2.38), libssl3t64 (>= 3.0.0), zlib1g (>= 1:1.1.4)
+Filename: pool/openssh-tests_10.2p1-2ubuntu3.8+packaged1_amd64.deb
+Size: 1576262
+MD5sum: 519ece7c2ad2bd44b10b8c0c725c885d
+SHA1: 5c8b2905c2ce39f18185e346af094a5d2f4e6fab
+SHA256: 0d516bb5f0ab317277a487bb3cb71385294b5ca8d812b1f6417f279e93624236
+Section: net
+Priority: optional
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: OpenSSH regression tests
+ This package provides OpenSSH's regression test suite.  It is mainly
+ intended for use with the autopkgtest system, though can also be run
+ directly using /usr/lib/openssh/regress/run-tests.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
+Package: ssh
+Source: openssh
+Version: 1:10.2p1-2ubuntu3.8+packaged1
+Architecture: all
+Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Installed-Size: 75
+Depends: openssh-client (>= 1:10.2p1-2ubuntu3.8+packaged1), openssh-server (>= 1:10.2p1-2ubuntu3.8+packaged1)
+Filename: pool/ssh_10.2p1-2ubuntu3.8+packaged1_all.deb
+Size: 63522
+MD5sum: 1af766fc00680a9e276437e009e2ab9b
+SHA1: d3c84a7303359153c7d6747ae375b8b2f1cad5c4
+SHA256: f9a4aaa681dc876ae3114404a824a49b81a646d9547008765b8f954481ca0ec4
+Section: net
+Priority: optional
+Multi-Arch: foreign
+Homepage: https://www.openssh.com/
+Description: secure shell client and server (metapackage)
+ This metapackage is a convenient way to install both the OpenSSH client
+ and the OpenSSH server. It provides nothing in and of itself, so you
+ may remove it if nothing depends on it.
+Original-Maintainer: Debian OpenSSH Maintainers <debian-ssh@lists.debian.org>
+
