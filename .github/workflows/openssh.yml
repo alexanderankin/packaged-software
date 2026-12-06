@@ -1,0 +1,97 @@
+name: OpenSSH packages
+
+on:
+  push:
+    paths:
+      - software/openssh/**
+      - .github/workflows/openssh.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build amd64 and cross-build arm64
+        run: |
+          mkdir packages
+          docker run --rm --platform linux/amd64 \
+            -e DEBFULLNAME=packaged-software \
+            -e DEBEMAIL=packaged-software@users.noreply.github.com \
+            -v "$PWD/software/openssh:/project:ro" -v "$PWD/packages:/out" \
+            ubuntu:24.04 /project/build.sh /out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openssh-packages
+          path: packages/*.deb
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_name == github.event.repository.default_branch
+    needs: build
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: github-pages-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      deployments: read
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check this build against the current branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --depth=1 origin "$DEFAULT_BRANCH"
+          git diff --exit-code HEAD FETCH_HEAD -- software/openssh .github/workflows/openssh.yml
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: openssh-packages
+          path: packages
+      - name: Download the existing site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          software/openssh/restore-site.sh site
+      - name: Replace the OpenSSH repository and sign its index
+        env:
+          OPENSSH_APT_SIGNING_KEY: ${{ secrets.OPENSSH_APT_SIGNING_KEY }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils
+          software/openssh/repository.sh packages site
+      - name: Save the complete site for the next deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C site add --all
+          git -C site -c user.name=github-actions[bot] \
+            -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -m "build: refresh OpenSSH APT repository"
+          git -C site push origin HEAD:refs/heads/pages-content
+      - name: Archive the complete site
+        run: tar --directory site --exclude=./.git --dereference --hard-dereference -cf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deploy GitHub Pages
+        uses: actions/deploy-pages@v4
+        id: deployment
