@@ -6,11 +6,11 @@ site=$(realpath -- "${2:?Pass the Pages checkout directory}")
 : "${DEBIAN_REPOSITORY_PUBLIC_KEY:?Set the Debian repository public key}"
 : "${DEBIAN_REPOSITORY_PRIVATE_KEY:?Set the Debian repository private key}"
 
-work=$(mktemp -d --tmpdir="$site")
+work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 export GNUPGHOME="$work/gnupg"
 install -d -m 0700 "$GNUPGHOME"
-printf '%s\n' "$DEBIAN_REPOSITORY_PUBLIC_KEY" >"$work/openssh.asc"
+printf '%s\n' "$DEBIAN_REPOSITORY_PUBLIC_KEY" >"$work/provided.asc"
 printf '%s\n' "$DEBIAN_REPOSITORY_PRIVATE_KEY" | gpg --batch --import
 unset DEBIAN_REPOSITORY_PUBLIC_KEY DEBIAN_REPOSITORY_PRIVATE_KEY
 keys=$(gpg --batch --with-colons --list-secret-keys)
@@ -20,12 +20,13 @@ if ((${#fingerprints[@]} != 1)); then
     exit 1
 fi
 fingerprint=${fingerprints[0]}
-public_keys=$(gpg --batch --with-colons --show-keys "$work/openssh.asc")
+public_keys=$(gpg --batch --with-colons --show-keys "$work/provided.asc")
 public_fingerprints=$(awk -F: '$1=="pub" { primary=1 } primary && $1=="fpr" { print $10; primary=0 }' <<<"$public_keys")
 if [[ "$public_fingerprints" != "$fingerprint" ]]; then
     echo 'The public key must match the signing key' >&2
     exit 1
 fi
+gpg --batch --import "$work/provided.asc"
 
 cd "$work"
 mkdir pool
@@ -59,6 +60,8 @@ apt-ftparchive \
 mv Release dists/stable/
 gpg --batch --local-user "$fingerprint" --clearsign -o dists/stable/InRelease dists/stable/Release
 gpg --batch --local-user "$fingerprint" --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
+
+gpg --batch --armor --export "$fingerprint" >openssh.asc
 
 mkdir -p "$site/openssh"
 rm -rf -- "$site/openssh/pool" "$site/openssh/dists"
