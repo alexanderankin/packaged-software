@@ -85,7 +85,7 @@ jobs:
           DEBIAN_REPOSITORY_PRIVATE_KEY: ${{ secrets.DEBIAN_REPOSITORY_PRIVATE_KEY }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends apt-utils
+          sudo apt-get install -y --no-install-recommends apt-utils dpkg-dev
           software/openssh/repository.sh packages site
       - name: Save the complete site for the next deployment
         env:
