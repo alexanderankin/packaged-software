@@ -2,7 +2,12 @@
 set -euo pipefail
 
 # Run in a disposable Ubuntu or Debian container with the amd64 packages mounted.
-version=${1:?Pass the package filename version, without the Debian epoch}
+server=${1:?Pass the server package filename}
+server_package=$(dpkg-deb -f "$server" Package)
+variant=${server_package#openssh-server}
+version=${server##*/}
+version=${version#"${server_package}_"}
+version=${version%_amd64.deb}
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends openssh-server openssl
@@ -13,10 +18,9 @@ install -d /etc/ssh/sshd_config.d
 printf 'MaxAuthTries 3\n' >/etc/ssh/sshd_config.d/99-package-check.conf
 sha256sum /etc/ssh/ssh_host_* /etc/ssh/sshd_config.d/99-package-check.conf >"$work/ssh.sha256"
 
-server="/packages/openssh-server_${version}_amd64.deb"
 packages=(
     "$server"
-    "/packages/openssh-client_${version}_amd64.deb"
+    "/packages/openssh-client${variant}_${version}_amd64.deb"
     "/packages/openssh-sftp-server_${version}_amd64.deb"
 )
 for deb in "/packages/openssh-common_${version}_amd64.deb" "/packages/ssh_${version}_"{amd64,all}.deb; do
@@ -24,13 +28,18 @@ for deb in "/packages/openssh-common_${version}_amd64.deb" "/packages/ssh_${vers
 done
 apt-get install -y --no-install-recommends -- "${packages[@]}"
 sha256sum --check "$work/ssh.sha256"
-test "$(dpkg-query -W -f='${Version}' openssh-server)" = "$(dpkg-deb -f "$server" Version)"
+test "$(dpkg-query -W -f='${Version}' "$server_package")" = "$(dpkg-deb -f "$server" Version)"
 test -f /usr/lib/systemd/system/ssh.socket
 test -u /usr/lib/openssh/ssh-keysign
 install -d -m 0755 /run/sshd
 /usr/sbin/sshd -t
 effective_config=$(/usr/sbin/sshd -T)
 grep -ix "MaxAuthTries 3" <<<"$effective_config"
+if [[ "$variant" == -gssapi ]]; then
+    gssapi_config=$(/usr/sbin/sshd -T -o GSSAPIAuthentication=yes -o GSSAPIKeyExchange=yes)
+    grep -ix 'GSSAPIAuthentication yes' <<<"$gssapi_config"
+    grep -ix 'GSSAPIKeyExchange yes' <<<"$gssapi_config"
+fi
 
 ssh-keygen -q -t ed25519 -N '' -f "$work/key"
 user=openssh-check

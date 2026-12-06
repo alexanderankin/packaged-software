@@ -27,13 +27,12 @@ jobs:
             ubuntu:24.04 /project/build.sh /out
       - name: Test upgrades on Ubuntu 24.04 and Debian 13
         run: |
-          for server in packages/openssh-server_*_amd64.deb; do
-            version=${server#packages/openssh-server_}
-            version=${version%_amd64.deb}
+          shopt -s nullglob
+          for server in packages/openssh-server{,-gssapi}_*_amd64.deb; do
             for image in ubuntu:24.04 debian:13; do
               docker run --rm --platform linux/amd64 \
                 -v "$PWD/software/openssh:/project:ro" -v "$PWD/packages:/packages:ro" \
-                "$image" /project/check-upgrade.sh "$version"
+                "$image" /project/check-upgrade.sh "/$server"
             done
           done
       - uses: actions/upload-artifact@v4
