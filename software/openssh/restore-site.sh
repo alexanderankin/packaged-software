@@ -2,7 +2,8 @@
 set -euo pipefail
 
 site=${1:?Pass a destination directory}
-git init --initial-branch=pages-content "$site"
+object_format=$(git rev-parse --show-object-format)
+git init --object-format="$object_format" --initial-branch=pages-content "$site"
 cd "$site"
 git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
 
