@@ -25,7 +25,7 @@ apt-get update
 apt-get install -y --no-install-recommends ca-certificates crossbuild-essential-arm64 curl devscripts
 
 count=0
-while read -r url checksum extra || [[ -n "$url" ]]; do
+while read -r -u 3 url checksum extra || [[ -n "$url" ]]; do
     [[ -z "$url" || "$url" == \#* ]] && continue
     if [[ ! "$url" =~ ^https://[^[:space:]]+/openssh_[[:alnum:].+~-]+\.dsc$ ||
           ! "$checksum" =~ ^[0-9a-f]{64}$ || -n "$extra" ]]; then
@@ -70,7 +70,7 @@ while read -r url checksum extra || [[ -n "$url" ]]; do
         done
         rm -rf source
     done
-done < "$project/versions.txt"
+done 3< "$project/versions.txt"
 
 if ((count == 0)); then
     echo "versions.txt contains no OpenSSH sources" >&2
