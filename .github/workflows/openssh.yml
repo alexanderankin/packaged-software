@@ -81,7 +81,8 @@ jobs:
           software/openssh/restore-site.sh site
       - name: Replace the OpenSSH repository and sign its index
         env:
-          OPENSSH_APT_SIGNING_KEY: ${{ secrets.OPENSSH_APT_SIGNING_KEY }}
+          DEBIAN_REPOSITORY_PUBLIC_KEY: ${{ secrets.DEBIAN_REPOSITORY_PUBLIC_KEY }}
+          DEBIAN_REPOSITORY_PRIVATE_KEY: ${{ secrets.DEBIAN_REPOSITORY_PRIVATE_KEY }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends apt-utils

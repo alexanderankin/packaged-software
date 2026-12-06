@@ -66,10 +66,11 @@ and pool. Installed copies remain installed.
 ## Set up Pages publishing
 
 1. Under **Settings → Pages**, select **GitHub Actions** as the source.
-2. Create a dedicated OpenPGP signing key for this repository. In **Settings →
-   Secrets and variables → Actions**, save its ASCII-armored private key as
-   `OPENSSH_APT_SIGNING_KEY`. The signing key used by CI must be usable without
-   an interactive passphrase prompt. Record the fingerprint for installation.
+2. In **Settings → Secrets and variables → Actions**, save the ASCII-armored
+   key pair as `DEBIAN_REPOSITORY_PUBLIC_KEY` and
+   `DEBIAN_REPOSITORY_PRIVATE_KEY`. CI publishes the public key and signs the
+   indexes with the private key, which must be usable without an interactive
+   passphrase prompt. Record the fingerprint for installation.
 3. Push the workflow and project to the default branch. Subsequent project
    changes on that branch publish automatically.
 
