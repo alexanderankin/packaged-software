@@ -1,7 +1,7 @@
 # OpenSSH
 
 This APT repository provides Ubuntu's OpenSSH packages for amd64 and arm64 in
-`stable/main`. It uses the `openssh` and `openssh-gssapi` source packages, including
+`stable/main`. It uses Ubuntu’s single `openssh` source package, including
 their configuration, package transitions, PAM and systemd integration. The
 build runs on amd64 Ubuntu 24.04 and cross-compiles arm64 with the Noble
 toolchain and libraries.
@@ -10,11 +10,9 @@ Ubuntu 24.04 and Debian 13 are the compatibility targets. Newer releases need
 to satisfy the package's shared-library dependencies reported by APT. The
 Ubuntu 24.04 build targets glibc 2.39 or later.
 
-As in Ubuntu and Debian, `openssh-client-gssapi` and `openssh-server-gssapi`
-provide Kerberos authentication and key exchange. They use the same
-`openssh-common` and `openssh-sftp-server` packages as the regular client
-and server.
-[Ubuntu GSSAPI documentation](https://ubuntu.com/server/docs/how-to/security/openssh-gssapi/)
+Kerberos authentication and GSSAPI key exchange are built into `openssh-client`
+and `openssh-server`, as in Ubuntu 24.04 and 26.04. The Ubuntu 26.04 source
+also builds architecture-independent `-gssapi` transition packages.
 
 ## Install
 
@@ -42,10 +40,7 @@ apt policy openssh-client openssh-server
 sudo apt install openssh-client openssh-server openssh-sftp-server
 ```
 
-For a client-only installation, install `openssh-client`. To use Kerberos, install
-`openssh-client-gssapi` and, on servers, `openssh-server-gssapi`. APT handles the
-transition from the regular packages using the distribution's package metadata.
-When upgrading a
+For a client-only installation, install `openssh-client`. When upgrading a
 remote server, keep a session open and check a fresh login before closing it.
 APT selects the highest eligible version by default. To install a specific
 retained version, use `apt list -a openssh-server` to find the full version and
@@ -59,11 +54,8 @@ Ubuntu OpenSSH source descriptor and the SHA-256 of that descriptor. Use a
 its source archives remain available together. The descriptor's strong
 checksums cover the source archives. Comments start with `#`.
 
-Choose a source package for the desired upstream release. The initial entry
-uses Ubuntu's packaging of 10.6p2 from the
-[OpenSSH packaging guide](https://github.com/alexanderankin/side-projects/tree/main/misc/projects/packaging/openssh-ubuntu).
-For releases with split GSSAPI packages, keep both source rows on the same
-upstream version so the variants have compatible dependencies.
+The initial source is Ubuntu 26.04’s OpenSSH 10.2p1 package. Choose source
+versions that enable Kerberos in the regular packages.
 Each source package must build against Ubuntu 24.04. CI builds both
 architectures and checks amd64 upgrades on Ubuntu 24.04 and Debian 13 before
 publishing. Published package versions retain the Ubuntu epoch and revision

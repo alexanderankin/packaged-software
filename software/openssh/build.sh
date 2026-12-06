@@ -27,7 +27,7 @@ apt-get install -y --no-install-recommends ca-certificates crossbuild-essential-
 count=0
 while read -r -u 3 url checksum extra || [[ -n "$url" ]]; do
     [[ -z "$url" || "$url" == \#* ]] && continue
-    if [[ ! "$url" =~ ^https://[^[:space:]]+/openssh(-gssapi)?_[[:alnum:].+~-]+\.dsc$ ||
+    if [[ ! "$url" =~ ^https://[^[:space:]]+/openssh_[[:alnum:].+~-]+\.dsc$ ||
           ! "$checksum" =~ ^[0-9a-f]{64}$ || -n "$extra" ]]; then
         echo "Invalid OpenSSH source entry: $url" >&2
         exit 1
@@ -37,10 +37,6 @@ while read -r -u 3 url checksum extra || [[ -n "$url" ]]; do
     mkdir "$work/$count"
     cd "$work/$count"
     dsc=${url##*/}
-    case "$dsc" in
-        openssh_*) required=(openssh-client openssh-server openssh-sftp-server) ;;
-        openssh-gssapi_*) required=(openssh-client-gssapi openssh-server-gssapi) ;;
-    esac
     curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -o "$dsc" "$url"
     printf '%s  %s\n' "$checksum" "$dsc" | sha256sum --check
     # Fetch the artifacts listed by the pinned descriptor, then check the extracted source.
@@ -55,15 +51,19 @@ while read -r -u 3 url checksum extra || [[ -n "$url" ]]; do
         dpkg-source --require-strong-checksums -x "$dsc" source
         (
             cd source
+            if ! grep -q -- '--with-kerberos5' debian/rules; then
+                echo 'Choose an Ubuntu source that builds Kerberos into the regular packages.' >&2
+                exit 1
+            fi
             apt-get build-dep -y --no-install-recommends --host-architecture="$arch" ./
             version=$(dpkg-parsechangelog --show-field Version)
             dch --newversion "${version}+packaged1" --distribution stable 'Build on Ubuntu 24.04 for packaged-software.'
             DEB_BUILD_OPTIONS="parallel=$(nproc)" dpkg-buildpackage "$build_type" -a"$arch" -us -uc
         )
-        for package in "${required[@]}"; do
+        for package in openssh-client openssh-server openssh-sftp-server; do
             compgen -G "${package}_*_${arch}.deb" >/dev/null
         done
-        for deb in openssh-{common,client,server,sftp-server,tests,client-gssapi,server-gssapi}_*_"$arch".deb ssh{,-askpass-gnome}_*_{"$arch",all}.deb; do
+        for deb in openssh-{client,server,sftp-server,tests,client-gssapi,server-gssapi}_*_{"$arch",all}.deb ssh{,-askpass-gnome}_*_{"$arch",all}.deb; do
             [[ -f "$deb" ]] || continue
             if [[ -e "$output/$deb" ]]; then
                 echo "Duplicate output package: $deb" >&2

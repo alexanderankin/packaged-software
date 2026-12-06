@@ -1,3 +1,2 @@
 # Ubuntu OpenSSH source URL followed by its .dsc SHA-256.
-https://snapshot.ubuntu.com/ubuntu/20261206T000000Z/pool/main/o/openssh/openssh_10.6p2-1ubuntu1.dsc 78e0d1f9263932f888fdee280e3f4938a16ab5321f3b4544f24542196483487b
-https://snapshot.ubuntu.com/ubuntu/20261206T000000Z/pool/main/o/openssh-gssapi/openssh-gssapi_10.6p2-1ubuntu1.dsc 4f75e06b2d5ac240aafc020277165f3aeeab370c7c99fd07908e9661218a2bab
+https://snapshot.ubuntu.com/ubuntu/20261206T000000Z/pool/main/o/openssh/openssh_10.2p1-2ubuntu3.8.dsc 5f83862e65677da1dcb509642feb14a55da88544283949a70d46eb1e2aef2d3d
