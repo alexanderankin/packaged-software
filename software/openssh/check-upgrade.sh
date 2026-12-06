@@ -13,14 +13,18 @@ install -d /etc/ssh/sshd_config.d
 printf 'MaxAuthTries 3\n' >/etc/ssh/sshd_config.d/99-package-check.conf
 sha256sum /etc/ssh/ssh_host_* /etc/ssh/sshd_config.d/99-package-check.conf >"$work/ssh.sha256"
 
-apt-get install -y --no-install-recommends -- \
-    "/packages/openssh-common_${version}_amd64.deb" \
-    "/packages/openssh-client_${version}_amd64.deb" \
-    "/packages/openssh-server_${version}_amd64.deb" \
-    "/packages/openssh-sftp-server_${version}_amd64.deb" \
-    "/packages/ssh_${version}_amd64.deb"
+server="/packages/openssh-server_${version}_amd64.deb"
+packages=(
+    "$server"
+    "/packages/openssh-client_${version}_amd64.deb"
+    "/packages/openssh-sftp-server_${version}_amd64.deb"
+)
+for deb in "/packages/openssh-common_${version}_amd64.deb" "/packages/ssh_${version}_"{amd64,all}.deb; do
+    [[ -f "$deb" ]] && packages+=("$deb")
+done
+apt-get install -y --no-install-recommends -- "${packages[@]}"
 sha256sum --check "$work/ssh.sha256"
-test "$(dpkg-query -W -f='${Version}' openssh-server)" = "1:$version"
+test "$(dpkg-query -W -f='${Version}' openssh-server)" = "$(dpkg-deb -f "$server" Version)"
 test -f /usr/lib/systemd/system/ssh.socket
 test -u /usr/lib/openssh/ssh-keysign
 install -d -m 0755 /run/sshd
